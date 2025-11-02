@@ -1,0 +1,306 @@
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>橙子文件下载地</title>
+    <style>
+        /* 1. 基础重置：确保字体渲染清晰 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        body {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(135deg, #120330, #1e054d);
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+            min-height: 100vh;
+            padding: 1rem 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            animation: pageFade 1s forwards;
+        }
+
+        /* 2. 背景：简化效果，不干扰文字 */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: linear-gradient(rgba(255, 77, 136, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 77, 136, 0.05) 1px, transparent 1px);
+            background-size: 2rem 2rem;
+            z-index: -2;
+            animation: gridMove 20s linear infinite;
+        }
+
+        /* 3. 上方流动文字：位置再上移，适配所有机型 */
+        .flow-text-container {
+            position: absolute;
+            top: 10%;
+            left: 0;
+            width: 100%;
+            height: 1.5rem;
+            overflow: hidden;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .flow-text {
+            position: absolute;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: rgba(255, 138, 101, 0.8);
+            text-shadow: 0 0 3px rgba(255, 138, 101, 0.6);
+            animation: textFlow 8s linear infinite;
+        }
+
+        /* 4. 标题：清晰优先，弱化故障动效 */
+        h1 {
+            font-size: 1.5rem;
+            margin-top: 1.5rem;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.1rem;
+            font-weight: 700;
+            color: #ff6b5b;
+            text-shadow: 0 0 4px rgba(255, 107, 91, 0.7);
+            text-align: center;
+            z-index: 1;
+        }
+
+        .title-tip {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.9);
+            text-align: center;
+            margin-bottom: 1.2rem;
+            z-index: 1;
+        }
+
+        /* 5. 卡片容器：适配小屏 */
+        .card-container {
+            width: 100%;
+            max-width: 28rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            z-index: 1;
+        }
+
+        /* 6. 卡片：清晰边框，不抢文字焦点 */
+        .link-card {
+            background: rgba(255, 255, 255, 0.05);
+            -webkit-backdrop-filter: blur(0.5rem);
+            backdrop-filter: blur(0.5rem);
+            border: 1px solid #ff4d88;
+            border-radius: 0.6rem;
+            padding: 1rem;
+            box-shadow: 0 0 8px rgba(255, 77, 136, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .link-card:hover {
+            transform: translateY(-0.3rem);
+            border-color: #ff8a65;
+            box-shadow: 0 0 12px rgba(255, 138, 101, 0.3);
+        }
+
+        .link-card:nth-child(2) {
+            border-color: #40e0d0;
+        }
+
+        .link-card:nth-child(2):hover {
+            border-color: #87ceeb;
+            box-shadow: 0 0 12px rgba(135, 206, 235, 0.3);
+        }
+
+        .link-card:nth-child(3) {
+            border-color: #c9a0dc;
+        }
+
+        .link-card:nth-child(3):hover {
+            border-color: #e6e6fa;
+            box-shadow: 0 0 12px rgba(230, 230, 250, 0.3);
+        }
+
+        .link-card:nth-child(4) {
+            border-color: #ffc107;
+        }
+
+        .link-card:nth-child(4):hover {
+            border-color: #ffdd70;
+            box-shadow: 0 0 12px rgba(255, 221, 112, 0.3);
+        }
+
+        /* 7. 卡片标题：纯色+加粗，绝对清晰 */
+        .card-title {
+            font-size: 1.05rem;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .link-card:nth-child(2) .card-title {
+            color: #40e0d0;
+        }
+
+        .link-card:nth-child(3) .card-title {
+            color: #c9a0dc;
+        }
+
+        .link-card:nth-child(4) .card-title {
+            color: #ffc107;
+        }
+
+        /* QQ图标样式 */
+        .qq-icon {
+            width: 22px;
+            height: 22px;
+            fill: currentColor;
+            margin-right: 0.5rem;
+        }
+
+        /* 8. 按钮：高对比度，文字清晰 */
+        .link-btn {
+            width: 100%;
+            padding: 0.8rem;
+            border: none;
+            border-radius: 0.4rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #fff;
+            background: linear-gradient(90deg, #ff4d88, #ff8a65);
+            box-shadow: 0 0.2rem 0 #d63031;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .link-btn:active {
+            transform: translateY(0.2rem);
+            box-shadow: none;
+        }
+
+        .link-card:nth-child(2) .link-btn {
+            background: linear-gradient(90deg, #40e0d0, #87ceeb);
+            box-shadow: 0 0.2rem 0 #00b894;
+        }
+
+        .link-card:nth-child(3) .link-btn {
+            background: linear-gradient(90deg, #c9a0dc, #e6e6fa);
+            box-shadow: 0 0.2rem 0 #8e44ad;
+        }
+
+        .link-card:nth-child(4) .link-btn {
+            background: linear-gradient(90deg, #ffc107, #ffdd70);
+            box-shadow: 0 0.2rem 0 #f57c00;
+        }
+
+        /* 9. 说明文字：纯白+加粗，小屏也看清 */
+        .card-desc {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.95);
+            margin-top: 0.6rem;
+            font-weight: 500;
+        }
+
+        /* 10. 动画：基础属性，全机型兼容 */
+        @keyframes pageFade {
+            0% { opacity: 0; transform: translateY(0.5rem); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes gridMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 2rem 2rem; }
+        }
+
+        @keyframes textFlow {
+            0% { transform: translateX(100%); }
+            100% { transform: translateX(-100%); }
+        }
+
+        /* 11. 超小屏适配（320px以下） */
+        @media (max-width: 20rem) {
+            h1 {
+                font-size: 1.3rem;
+            }
+
+            .flow-text {
+                font-size: 0.75rem;
+            }
+
+            .card-title {
+                font-size: 1rem;
+            }
+
+            .link-btn {
+                font-size: 0.9rem;
+                padding: 0.7rem;
+            }
+
+            .card-desc {
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body id="v1">
+    <!-- 背景层 -->
+    <div id="v2" class="bg-grid"></div>
+    <!-- 上方流动文字（位置再上移，适配所有机型） -->
+    <div id="v3" class="flow-text-container">
+        <div id="v4" class="flow-text">
+            公益文件,稳定性低,请谨慎使用❗️❗️❗️ 账号被封了,请不要找我,是你自己选择的🙄❗️❗️❗️
+        </div>
+    </div>
+    <!-- 标题区 -->
+    <h1 id="v5">橙子文件下载地</h1>
+    <div id="v6" class="title-tip">
+        点击下方卡片，选择对应资源下载
+    </div>
+    <!-- 下载卡片区 -->
+    <div id="v7" class="card-container">
+        <!-- 公益文件卡片 -->
+        <div id="v8" class="link-card">
+            <h2 id="v9" class="card-title">公益文件下载</h2>
+            <a id="v10" href="https://www.123865.com/s/TX79jv-ncxKv" class="link-btn" target="_blank" rel="noopener noreferrer">点击下载</a>
+            <p id="v11" class="card-desc">说明：免费公益资源，无广告干扰, 高速下载免流量</p>
+        </div>
+        <!-- 收费文件卡片 -->
+        <div id="v12" class="link-card">
+            <h2 id="v13" class="card-title">收费文件下载</h2>
+            <a id="v14" href="https://www.123865.com/s/TX79jv-fKxKv" class="link-btn" target="_blank" rel="noopener noreferrer">点击下载</a>
+            <p id="v15" class="card-desc">说明：稳定性文件，高速下载</p>
+        </div>
+        <!-- 备用卡密卡片 -->
+        <div id="v16" class="link-card">
+            <h2 id="v17" class="card-title">备用卡密购买</h2>
+            <a id="v18" href="https://368faka.com/shop/368" class="link-btn" target="_blank" rel="noopener noreferrer">点击进入</a>
+            <p id="v19" class="card-desc">说明:购买卡密使用</p>
+        </div>
+        <!-- QQ群交流卡片 -->
+        <div class="link-card">
+            <h2 class="card-title">
+                <svg class="qq-icon" viewBox="0 0 24 24">
+                    <path d="M19.998 5.5c0-1.38-.895-2.5-2.001-2.5-.478 0-.92.182-1.265.485-.152.124-2.415 1.901-2.707 2.14-.06.045-.125.08-.18.125-.001 0-.001.001-.002.001-1.822 1.34-3.903 3.91-3.903 6.695 0 2.784 2.08 6.695 3.903 6.695.295-.24 2.554-2.015 2.707-2.14.055-.045.12-.08.18-.125.001 0 .001-.001.002-.001.345-.303.787-.485 1.265-.485 1.106 0 2.001-1.12 2.001-2.5 0-2.39-1.503-4.31-3.5-5.005.22.11.438.215.66.315.562.235.998.784.998 1.49 0.988-.802 1.79-1.79 1.79-.616 0-1.13-.334-1.399-.824-.032-.056-.064-.11-.094-.164-.143-.23-.328-.415-.53-.55-.002-.001-.003-.002-.005-.003-.198-.13-.403-.25-.61-.36-.063-.03-.126-.06-.188-.09-.002-.001-.003-.001-.005-.002-.292-.175-.638-.275-1.001-.275-.79 0-1.435.645-1.435 1.435 0.29.102.57.275 1.001.002.001.003.001.005.002.062.03.125.06.188.09.207.11.412.23.61.36.002.001.003.002.005.003.202.135.387.32.53.55.03.054.062.108.094.164.269.49.783.824 1.399.824.988 0 1.79-.802 1.79-1.79 0-.706-.436-1.255-.998-1.49-.222-.1-.44-.205-.66-.315 1.997-.695 3.5-2.615 3.5-5.005z"/>
+                </svg>
+                加入QQ群交流
+            </h2>
+            <a href="https
